@@ -77,9 +77,14 @@ services:
       - ./structify/db:/docker-entrypoint-initdb.d
     networks:
       - structify_bridge
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      retries: 10
 
   structify_keycloak:
     image: kc:latest
+    restart: always
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://structify_postgres/keycloak
@@ -95,7 +100,7 @@ services:
     networks:
       - structify_bridge
     depends_on:
-      - structify_postgres
+      structify_postgres: { condition: service_healthy }
 
   structify_app:
     image: structify:8
