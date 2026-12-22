@@ -18,6 +18,9 @@ secrets:
     file: ./secrets/splitit_openai_api_key.txt
 
 networks:
+  # cloudflared reaches caddy by name (https://caddy), so both must be on this network.
+  tunnel_bridge:
+    driver: bridge
   resume_internal_bridge:
     driver: bridge
   structify_bridge:
@@ -43,6 +46,7 @@ services:
       - ./origin.key:/etc/ssl/caddy/origin.key
 
     networks:
+      tunnel_bridge:
       resume_internal_bridge:
       structify_bridge:
       strapi_bridge:
@@ -54,6 +58,8 @@ services:
     environment:
       - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
     command: tunnel run
+    networks:
+      - tunnel_bridge
 
   resume:
     image: resume
